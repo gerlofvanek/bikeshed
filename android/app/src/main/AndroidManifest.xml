@@ -1,0 +1,105 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- specialUse rather than dataSync: from Android 15 a dataSync service
+         is stopped after six hours in any 24, which would silently end the
+         watch overnight. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- flutter_foreground_task asks for this to restart itself on boot. The
+         watcher is started from Settings and never on boot, so the permission
+         would be listed against the app without ever being used. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"
+        tools:node="remove" />
+
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- The camera plugin declares these for video capture and photo saving;
+         a QR scanner needs neither, and a camera is optional. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"
+        tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        tools:node="remove" />
+    <!-- Implied by the WRITE above even though that is removed. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        tools:node="remove" />
+    <uses-feature android:name="android.hardware.camera.any"
+        android:required="false" tools:replace="android:required" />
+
+    <!-- allowBackup is off because this app stores a node password. The
+         secret itself lives in the Keystore, so a backed-up copy would be
+         undecryptable anyway, but there is no reason to ship it. -->
+    <application
+        android:label="BikeShed"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="bitcoin"/>
+                <data android:scheme="bitcoincash"/>
+                <data android:scheme="dash"/>
+                <data android:scheme="decred"/>
+                <data android:scheme="dogecoin"/>
+                <data android:scheme="ethereum"/>
+                <data android:scheme="firo"/>
+                <data android:scheme="litecoin"/>
+                <data android:scheme="monero"/>
+                <data android:scheme="namecoin"/>
+                <data android:scheme="particl"/>
+                <data android:scheme="pivx"/>
+                <data android:scheme="wownero"/>
+                <data android:scheme="zano"/>
+            </intent-filter>
+        </activity>
+        <!-- Name fixed by the plugin. -->
+        <service
+            android:name="com.pravera.flutter_foreground_task.service.ForegroundService"
+            android:foregroundServiceType="specialUse"
+            android:exported="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Maintains a connection to the user's own BasicSwap node to report incoming bids and swap state changes." />
+        </service>
+
+        <!-- The watcher's ongoing notification takes its status bar icon
+             from here; flutter_foreground_task is given the name, not the
+             resource. The alerts use the same drawable, set in Dart. -->
+        <meta-data
+            android:name="blue.bikeshed.NOTIFICATION_ICON"
+            android:resource="@drawable/ic_stat_swap" />
+
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+    </queries>
+</manifest>

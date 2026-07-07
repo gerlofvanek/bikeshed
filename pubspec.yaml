@@ -1,0 +1,55 @@
+name: bikeshed
+description: A remote control for BasicSwap
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '^3.12.0'
+  # Raised from 3.33 (which introduced the DropdownButtonFormField.initialValue
+  # used by the coin and filter dropdowns) by flutter_foreground_task 11, which
+  # is the floor for both: 3.44 is the first release shipping Dart 3.12.
+  flutter: '>=3.44.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  built_in_tor:
+    path: packages/built_in_tor
+  http: ^1.2.0
+  shared_preferences: ^2.2.2
+  flutter_secure_storage: ^11.0.0
+  # zxing-cpp over the camera plugin's CameraX: no ML Kit, so no Play Services.
+  flutter_zxing: ^4.2.0
+  camera: ^0.12.0
+  qr_flutter: ^4.1.0
+  provider: ^6.1.2
+  # Background node watcher. The foreground service is what keeps it alive:
+  # Android freezes an ordinary backgrounded app's timers and sockets, and
+  # neither package pulls in Play Services.
+  flutter_foreground_task: ^11.0.1
+  flutter_local_notifications: ^23.0.4
+  # image_picker goes through Android's own photo picker, so it needs no
+  # gallery permission and, like the two above, no Play Services.
+  image_picker: ^1.1.2
+  path_provider: ^2.1.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  # Writes the launcher mipmaps into android/; re-run after changing assets/icon.
+  flutter_launcher_icons: ^0.14.0
+
+# assets/icon holds the SVG each PNG was rendered from.
+flutter_launcher_icons:
+  android: "ic_launcher"
+  ios: false
+  image_path: "assets/icon/app_icon.png"
+  adaptive_icon_background: "#8AB4F8"
+  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
+  min_sdk_android: 24
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/coins/

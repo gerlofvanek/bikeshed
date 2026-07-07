@@ -1,0 +1,12 @@
+[submodule "android/tor/tor"]
+	path = android/tor/tor
+	url = https://gitlab.torproject.org/tpo/core/tor.git
+	shallow = true
+[submodule "android/tor/openssl"]
+	path = android/tor/openssl
+	url = https://github.com/openssl/openssl.git
+	shallow = true
+[submodule "android/tor/libevent"]
+	path = android/tor/libevent
+	url = https://github.com/libevent/libevent.git
+	shallow = true
