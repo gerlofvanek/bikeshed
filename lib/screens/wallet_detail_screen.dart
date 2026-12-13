@@ -71,10 +71,17 @@ class _WalletDetailScreenState extends State<WalletDetailScreen>
   bool _loading = true;
   String? _error;
   bool _rotatingAddr = false;
+  String? _mwebChange;
+  bool _convertingMweb = false;
 
   bool _showPrimaryAddress = false;
 
   Wallet get wallet => widget.wallet;
+
+  bool get _canHoldMwebChange =>
+      wallet.ticker == 'LTC' &&
+      !wallet.isMweb &&
+      wallet.connectionType != 'electrum';
 
   late final ValueNotifier<int> _balanceRevision;
   late final TabController _tabs;
@@ -112,10 +119,14 @@ class _WalletDetailScreenState extends State<WalletDetailScreen>
     }
     _reloading = true;
     try {
-      final detail = await context.read<AppState>().loadWalletDetail(wallet.ticker);
+      final state = context.read<AppState>();
+      final detail = await state.loadWalletDetail(wallet.ticker);
+      final mwebChange =
+          _canHoldMwebChange ? await state.loadMwebChange(wallet.ticker) : null;
       if (!mounted) return;
       setState(() {
         _detail = detail;
+        _mwebChange = mwebChange;
         _loading = false;
         _error = null;
       });
@@ -229,6 +240,27 @@ class _WalletDetailScreenState extends State<WalletDetailScreen>
     toastResult(context, error == null, error ?? 'Switched to account $account');
   }
 
+  Future<void> _convertMwebChange() async {
+    final confirmed = await confirm(context,
+        title: 'Convert MWEB change',
+        message: 'Send all MWEB outputs held in the plain wallet back to '
+            'plain LTC? The network fee comes out of the amount.',
+        action: 'Convert');
+    if (!confirmed || !mounted) return;
+
+    setState(() => _convertingMweb = true);
+    String? error;
+    try {
+      await context.read<AppState>().convertMwebChange(wallet.ticker);
+      if (mounted) await _load(silent: true);
+    } catch (e) {
+      error = e.toString();
+    }
+    if (!mounted) return;
+    setState(() => _convertingMweb = false);
+    toastResult(context, error == null, error ?? 'MWEB change converted');
+  }
+
   Future<void> _showWithdrawSheet([PaymentRequest? request]) async {
     final unsettled = await showModalBottomSheet<bool>(
       context: context,
@@ -285,6 +317,10 @@ class _WalletDetailScreenState extends State<WalletDetailScreen>
         children: [
           _buildBalanceCard(),
           const SizedBox(height: 16),
+          if ((double.tryParse(_mwebChange ?? '') ?? 0) > 0) ...[
+            _buildMwebChangeCard(_mwebChange!),
+            const SizedBox(height: 16),
+          ],
           _buildReceiveCard(),
         ],
       ),
@@ -410,6 +446,50 @@ class _WalletDetailScreenState extends State<WalletDetailScreen>
             )
           : Icon(icon, size: 18),
       label: Text(label),
+    );
+  }
+
+  Widget _buildMwebChangeCard(String amount) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: cardDecoration,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'MWEB change',
+                  style: TextStyle(
+                      color: AppColors.textMuted,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '$amount ${wallet.symbol}',
+                  style: const TextStyle(
+                      color: AppColors.text,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+          ),
+          _convertingMweb
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : TextButton(
+                  onPressed: _convertMwebChange,
+                  child: const Text('Convert'),
+                ),
+        ],
+      ),
     );
   }
 

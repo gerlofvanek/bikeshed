@@ -403,6 +403,12 @@ class ApiService {
     return data.toString();
   }
 
+  Future<String> fetchMwebChange(String ticker) async =>
+      (await _get('/json/wallets/$ticker/mwebbalance')).toString();
+
+  Future<String> convertMwebChange(String ticker) async =>
+      (await _post('/json/wallets/$ticker/convertmweb', {})).toString();
+
   Future<void> setEvmAccount(String ticker, int account) =>
       _post('/json/wallets/$ticker/setaccount', {'account': account});
 

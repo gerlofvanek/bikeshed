@@ -1243,6 +1243,12 @@ class AppState extends ChangeNotifier {
   Future<void> rotateMwebAddress(String ticker) =>
       _call((api) => api.rotateMwebAddress(ticker));
 
+  Future<String> loadMwebChange(String ticker) =>
+      _call((api) => api.fetchMwebChange(ticker));
+
+  Future<String> convertMwebChange(String ticker) =>
+      _call((api) => api.convertMwebChange(ticker));
+
   Future<String> withdraw({
     required String ticker,
     required String address,
