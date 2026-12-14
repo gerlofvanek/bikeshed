@@ -33,6 +33,11 @@ const _addressModes = {
   'fixed': 'Fixed',
 };
 
+const _acceptModes = {
+  'accept_all': 'Accept all',
+  'accept_known': 'Accept known',
+};
+
 const _rateModeLabels = {
   'false': 'Oracle — skip if no rate',
   'only': 'Orderbook only — skip if no offers',
@@ -150,6 +155,7 @@ class _AmmOfferWizardState extends State<AmmOfferWizard> {
   late List<String> _modes;
   late String _rateMode;
   late bool _enabled;
+  late String _accept;
   late bool _totalMatchesAmount;
 
   final _random = Random();
@@ -199,6 +205,7 @@ class _AmmOfferWizardState extends State<AmmOfferWizard> {
     _modes = _offerModes.contains(_mode) ? _offerModes : [..._offerModes, _mode];
     _rateMode = _rateModeLabels.containsKey(t?.rateMode) ? t!.rateMode : 'false';
     _enabled = t?.enabled ?? true;
+    _accept = t?.automationStrategy ?? 'accept_all';
     _loadCoinMinimums();
   }
 
@@ -379,6 +386,7 @@ class _AmmOfferWizardState extends State<AmmOfferWizard> {
       'offer_mode': _mode,
       'offer_valid_seconds': _validMinutes * 60,
       'min_coin_from_amt': _num(_minBalance) ?? 0,
+      'automation_strategy': _accept,
     };
 
     final drift = _num(_drift);
@@ -693,6 +701,15 @@ class _AmmOfferWizardState extends State<AmmOfferWizard> {
             {for (final h in _lockHourOptions) h: '$h h'},
             (v) => _lockHours = v ?? 24),
         const SizedBox(height: 16),
+        _dropdown(
+            'Accept bids',
+            _accept,
+            {
+              ..._acceptModes,
+              if (!_acceptModes.containsKey(_accept)) _accept: _accept,
+            },
+            (v) => _accept = v ?? 'accept_all'),
+        const SizedBox(height: 16),
         _dropdown('SMSG address', _addressMode, _addressModes,
             (v) => _addressMode = v ?? 'static'),
         if (_addressMode == 'static')
@@ -756,6 +773,7 @@ class _AmmOfferWizardState extends State<AmmOfferWizard> {
                   'Keeps at least', '${_minBalance.text.trim()} $_coinFrom'),
               _summary('Valid for', _validLabel),
               _summary('Contract lock', '$_lockHours h'),
+              _summary('Accept bids', _acceptModes[_accept] ?? _accept),
               _summary(
                   'Address',
                   _addressMode == 'fixed'

@@ -37,6 +37,8 @@ class AmmOfferTemplate {
   int? get offerValidSeconds => optDouble(raw['offer_valid_seconds'])?.toInt();
   int? get lockHours => optDouble(raw['lock_hours'])?.toInt();
   String get address => (raw['address'] ?? 'static').toString();
+  String get automationStrategy =>
+      (raw['automation_strategy'] ?? 'accept_all').toString();
 }
 
 class AmmRuntime {
